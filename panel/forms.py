@@ -5,6 +5,7 @@ sin repetir estilos por plantilla.
 """
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.db.models import Q
 from django.forms import inlineformset_factory
 
 from contenido.models import EnlacePagina, Pagina
@@ -50,6 +51,16 @@ class CursoForm(BaseForm):
         help_texts = {
             "precio": "Sólo el número. Ej: 405000",
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # La web sólo muestra los cursos de categorías visibles: ofrecer una
+        # oculta dejaba el curso «Visible» en el panel pero fuera de la web.
+        # Al editar se conserva la que ya tiene, para no obligar a cambiarla.
+        visibles = Q(activa=True)
+        if self.instance.pk:
+            visibles |= Q(pk=self.instance.categoria_id)
+        self.fields["categoria"].queryset = Categoria.objects.filter(visibles)
 
     def clean(self):
         datos = super().clean()

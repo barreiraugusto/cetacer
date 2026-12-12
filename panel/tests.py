@@ -430,3 +430,38 @@ class PermisosTests(TestCase):
         )
         self.fecha.refresh_from_db()
         self.assertFalse(self.fecha.completa)
+
+
+class CursoEnCategoriaOcultaTests(TestCase):
+    """Un curso sólo sale en la web si además su categoría está visible.
+
+    Antes el panel ofrecía categorías ocultas al crear un curso y lo marcaba
+    «Visible», pero la web no lo mostraba: el caso que reportó Administración.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        sincronizar_grupos()
+        cls.direccion = Usuario.objects.create_user(username="marta", password="clave-larga-123")
+        cls.direccion.asignar_rol(Rol.DIRECCION)
+        cls.visible = Categoria.objects.create(nombre="Cargas Generales")
+        cls.oculta = Categoria.objects.create(nombre="Renovación", activa=False)
+
+    def setUp(self):
+        self.client.force_login(self.direccion)
+
+    def test_al_crear_un_curso_no_se_ofrecen_categorias_ocultas(self):
+        formulario = self.client.get(reverse("panel:curso_nuevo")).context["form"]
+        opciones = list(formulario.fields["categoria"].queryset)
+        self.assertIn(self.visible, opciones)
+        self.assertNotIn(self.oculta, opciones)
+
+    def test_al_editar_se_conserva_su_categoria_aunque_este_oculta(self):
+        curso = Curso.objects.create(categoria=self.oculta, nombre="Viejo", precio=1)
+        formulario = self.client.get(reverse("panel:curso_editar", args=[curso.pk])).context["form"]
+        self.assertIn(self.oculta, list(formulario.fields["categoria"].queryset))
+
+    def test_el_listado_avisa_que_no_se_ve_por_la_categoria(self):
+        Curso.objects.create(categoria=self.oculta, nombre="Escondido", precio=1)
+        respuesta = self.client.get(reverse("panel:cursos"))
+        self.assertContains(respuesta, "Categoría oculta")

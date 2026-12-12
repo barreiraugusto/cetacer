@@ -49,7 +49,9 @@
             <a class="apagado" href="{% url 'panel:fecha_nueva' %}?curso={{ curso.pk }}">+ agregar fecha</a>
           </td>
           <td>
-            {% if curso.activo %}<span class="distintivo distintivo--verde">Visible</span>
+            {% if curso.activo and not curso.categoria.activa %}
+              <span class="distintivo distintivo--gris" title="La categoría «{{ curso.categoria.nombre }}» está oculta: cambiá la categoría del curso o hacela visible.">Categoría oculta</span>
+            {% elif curso.activo %}<span class="distintivo distintivo--verde">Visible</span>
             {% else %}<span class="distintivo distintivo--gris">Oculto</span>{% endif %}
           </td>
           <td>
