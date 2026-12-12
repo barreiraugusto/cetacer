@@ -444,8 +444,8 @@ class CursoEnCategoriaOcultaTests(TestCase):
         sincronizar_grupos()
         cls.direccion = Usuario.objects.create_user(username="marta", password="clave-larga-123")
         cls.direccion.asignar_rol(Rol.DIRECCION)
-        cls.visible = Categoria.objects.create(nombre="Cargas Generales")
-        cls.oculta = Categoria.objects.create(nombre="Renovación", activa=False)
+        cls.visible = Categoria.objects.create(nombre="Categoría visible de prueba")
+        cls.oculta = Categoria.objects.create(nombre="Categoría oculta de prueba", activa=False)
 
     def setUp(self):
         self.client.force_login(self.direccion)
