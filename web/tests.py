@@ -343,18 +343,32 @@ class BloquesTests(TestCase):
         self.assertEqual(self._botones(self.client.get("/")), [
             (self.inicial.slug, "Inicial"),
             (self.renovacion.slug, "Renovación"),
-            (self.peligrosas.slug, "Curso primera vez — Mercancías Peligrosas"),
         ])
+
+    def test_un_bloque_de_un_solo_curso_no_lleva_boton(self):
+        respuesta = self.client.get("/")
+        self.assertNotIn(self.peligrosas.slug, dict(self._botones(respuesta)))
+        self.assertContains(respuesta, "bloque--unico", count=1)
+
+    def test_el_curso_unico_sigue_a_la_vista_al_elegir_otro(self):
+        respuesta = self.client.get("/?curso=" + self.inicial.slug)
+        self.assertIn(self.peligrosas.slug, self._tarjetas_visibles(respuesta))
+
+    def test_el_curso_unico_no_se_puede_elegir_por_la_direccion(self):
+        respuesta = self.client.get("/?curso=" + self.peligrosas.slug)
+        self.assertEqual(len(self._tarjetas_visibles(respuesta)), 3)
 
     def test_elegir_un_curso_muestra_solo_ese(self):
         respuesta = self.client.get("/?curso=" + self.renovacion.slug)
-        self.assertEqual(self._tarjetas_visibles(respuesta), [self.renovacion.slug])
+        self.assertEqual(
+            self._tarjetas_visibles(respuesta), [self.renovacion.slug, self.peligrosas.slug]
+        )
         self.assertContains(respuesta, "boton-curso--activo", count=1)
 
     def test_los_bloques_y_sus_botones_siguen_a_la_vista(self):
         respuesta = self.client.get("/?curso=" + self.renovacion.slug)
         self.assertContains(respuesta, "Mercancías Peligrosas")
-        self.assertEqual(len(self._botones(respuesta)), 3)
+        self.assertEqual(len(self._botones(respuesta)), 2)
 
     def test_un_curso_desconocido_o_inactivo_muestra_todo(self):
         for slug in ("no-existe", self.oculto.slug, ""):
@@ -389,4 +403,6 @@ class BloquesTests(TestCase):
 
     def test_la_pagina_de_cursos_funciona_igual(self):
         respuesta = self.client.get("/cursos/?curso=" + self.inicial.slug)
-        self.assertEqual(self._tarjetas_visibles(respuesta), [self.inicial.slug])
+        self.assertEqual(
+            self._tarjetas_visibles(respuesta), [self.inicial.slug, self.peligrosas.slug]
+        )

@@ -19,7 +19,12 @@ def _catalogo():
         cursos = [c for c in categoria.cursos.all() if c.activo]
         if not cursos:
             continue
-        resultado.append({"categoria": categoria, "cursos": sorted(cursos, key=lambda c: (c.orden, c.nombre))})
+        resultado.append({
+            "categoria": categoria,
+            "cursos": sorted(cursos, key=lambda c: (c.orden, c.nombre)),
+            # Con un solo curso el botón sobra: la tarjeta se ve siempre.
+            "unico": len(cursos) == 1,
+        })
     return resultado
 
 
@@ -27,11 +32,14 @@ def _contexto_catalogo(request):
     """La grilla por bloques. Con `?curso=` se ve sólo ese curso.
 
     Van siempre todos los cursos; la plantilla oculta los demás. Un curso que
-    no existe o no está publicado se ignora y se ven todos.
+    no existe o no está publicado se ignora y se ven todos. Tampoco se puede
+    elegir el de un bloque de un solo curso, que no tiene botón.
     """
     bloques = _catalogo()
     elegido = request.GET.get("curso", "")
-    publicados = {curso.slug for bloque in bloques for curso in bloque["cursos"]}
+    publicados = {
+        curso.slug for bloque in bloques if not bloque["unico"] for curso in bloque["cursos"]
+    }
     return {"catalogo": bloques, "curso_actual": elegido if elegido in publicados else ""}
 
 

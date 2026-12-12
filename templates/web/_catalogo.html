@@ -1,13 +1,14 @@
 {% load static %}
 {% comment %}Los cursos, agrupados en un bloque por categoría con un botón por curso.
 Sin elegir nada se ven todos; un botón deja a la vista sólo su curso y volver a
-tocarlo los muestra a todos. Se dibujan siempre todas las tarjetas y el botón
+tocarlo los muestra a todos. Un bloque de un solo curso no lleva botón y su
+tarjeta queda siempre a la vista. Se dibujan siempre todas las tarjetas y el botón
 oculta las demás: así filtros.js cambia de curso sin recargar la página. Sin
 JavaScript, los botones son enlaces que recargan y caen en #cursos-lista.{% endcomment %}
 <script src="{% static 'js/filtros.js' %}" defer></script>
 <div id="cursos-lista">
 {% for bloque in catalogo %}
-  <div class="bloque bloque--{{ forloop.counter }}">
+  <div class="bloque bloque--{{ forloop.counter }}{% if bloque.unico %} bloque--unico{% endif %}">
     <div class="categoria__titulo">
       {% if bloque.categoria.icono %}
         {# Decorativo: el nombre de la categoría va al lado, en el h3. #}
@@ -18,6 +19,7 @@ JavaScript, los botones son enlaces que recargan y caen en #cursos-lista.{% endc
     {% if bloque.categoria.resumen %}
       <p class="categoria__resumen">{{ bloque.categoria.resumen }}</p>
     {% endif %}
+    {% if not bloque.unico %}
     <div class="botones-curso">
       {% for curso in bloque.cursos %}
         {% if curso_actual == curso.slug %}
@@ -27,9 +29,10 @@ JavaScript, los botones son enlaces que recargan y caen en #cursos-lista.{% endc
         {% endif %}
       {% endfor %}
     </div>
+    {% endif %}
     <div class="grilla-cursos">
       {% for curso in bloque.cursos %}
-        {% if curso_actual and curso_actual != curso.slug %}
+        {% if curso_actual and curso_actual != curso.slug and not bloque.unico %}
         <article class="tarjeta-curso" data-curso="{{ curso.slug }}" hidden>
         {% else %}
         <article class="tarjeta-curso" data-curso="{{ curso.slug }}">

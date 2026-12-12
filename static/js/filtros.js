@@ -5,7 +5,8 @@
   var lista = document.getElementById("cursos-lista");
   if (!lista) return;
   var botones = lista.querySelectorAll(".boton-curso");
-  var tarjetas = lista.querySelectorAll(".tarjeta-curso[data-curso]");
+  // Los bloques de un solo curso no tienen botón: su tarjeta no se oculta nunca.
+  var tarjetas = lista.querySelectorAll(".bloque:not(.bloque--unico) .tarjeta-curso[data-curso]");
   var base = window.location.pathname;
 
   function aplicar(slug) {

@@ -236,6 +236,8 @@ img, iframe { max-width: 100%; }
 /* Al recargar sin JavaScript, la lista no queda pegada al borde de la ventana. */
 #cursos-lista { scroll-margin-top: 20px; }
 .botones-curso { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 20px; }
+/* Sin barra de botones, la tarjeta guarda la misma distancia al título. */
+.bloque--unico .grilla-cursos { margin-top: 20px; }
 .boton-curso {
   flex: 1 1 170px; min-height: 50px; display: flex; align-items: center; justify-content: center;
   padding: 10px 16px; text-align: center; font-size: 16.5px; font-weight: 700; line-height: 1.25;
